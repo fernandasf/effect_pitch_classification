@@ -29,7 +29,7 @@ def apply_echo(file_path, output_path, delay_seconds=0.3, attenuation=0.5):
     # Normalize the audio back to 16-bit boundaries to prevent distortion
     output_signal_int = np.clip(output_signal, -32768, 32767).astype(np.int16)
     #return output_signal
-    output_signal_norm = librosa.util.normalize(output_signal)
+    output_signal_norm = librosa.util.normalize(output_signal_int)
     wavfile.write(output_path, sample_rate, output_signal_norm)
 
 

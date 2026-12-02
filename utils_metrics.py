@@ -15,12 +15,20 @@ class UtilsMetrics():
         df_tr = pd.read_csv(config['database']['train'])
         df_te = pd.read_csv(config['database']['test'])
         plt.figure(figsize=(10, 4))
-        df_tr["f0"].hist(bins=bins, density=density)
-        df_tr["f0"].plot.kde()
-        df_te["f0"].hist(bins=bins, density=density)
-        df_te["f0"].plot.kde()
-        plt.title(f"F0 Histogram")
-        plt.savefig(f"{exp_path}/Histogram_f0.png")
+        df_tr["f0_mean_pyin"].hist(bins=bins, density=density)
+        df_tr["f0_mean_pyin"].plot.kde()
+        df_te["f0_mean_pyin"].hist(bins=bins, density=density)
+        df_te["f0_mean_pyin"].plot.kde()
+        plt.title(f"F0_pyin Histogram")
+        plt.savefig(f"{exp_path}/Histogram_f0_pyin.png")
+
+        plt.figure(figsize=(10, 4))
+        df_tr["f0_mean_crepe"].hist(bins=bins, density=density)
+        df_tr["f0_mean_crepe"].plot.kde()
+        df_te["f0_mean_crepe"].hist(bins=bins, density=density)
+        df_te["f0_mean_crepe"].plot.kde()
+        plt.title(f"F0_crepe Histogram")
+        plt.savefig(f"{exp_path}/Histogram_f0_crepe.png")
 
 
     @staticmethod
@@ -55,21 +63,25 @@ class UtilsMetrics():
     @staticmethod
     def save_results(df_test, test_files, ground_truth, predicted, name):
         genres = []
-        F0 = []
+        F0_pyin = []
+        F0_crepe = []
         keywords = []
         for path in test_files:
             genre = df_test[df_test['filepaths'].str.contains(path)]["genders"].iloc[0]
-            f0 = df_test[df_test['filepaths'].str.contains(path)]["f0"].iloc[0]
+            f0_mean_pyin = df_test[df_test['filepaths'].str.contains(path)]["f0_mean_pyin"].iloc[0] #f0_mean_pyin,f0_mean_crepe
+            f0_mean_crepe = df_test[df_test['filepaths'].str.contains(path)]["f0_mean_crepe"].iloc[0]
             keyword = df_test[df_test['filepaths'].str.contains(path)]["words"].iloc[0]
             genres.append(genre)
-            F0.append(f0)
+            F0_pyin.append(f0_mean_pyin)
+            F0_crepe.append(f0_mean_crepe)
             keywords.append(keyword)
         
         dict_ = {
             "path": test_files,
             "keyword": keywords,
             "genres": genres,
-            "F0": F0,
+            "F0_pyin": F0_pyin,
+            "F0_crepe": F0_crepe,
             "ground_truth": ground_truth,
             "predicted": predicted            
         }
