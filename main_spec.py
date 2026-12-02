@@ -26,10 +26,12 @@ def decode_audio(audio_binary):
   audio, _ = tf.audio.decode_wav(contents=audio_binary)
   return tf.squeeze(audio, axis=-1)
 
+
 def get_waveform_and_label(file_path, label):
   audio_binary = tf.io.read_file(file_path)
   waveform = decode_audio(audio_binary)
   return waveform, label
+
 
 def get_spectrogram(waveform):
   input_len = 16000
@@ -42,10 +44,12 @@ def get_spectrogram(waveform):
   spectrogram = spectrogram[..., tf.newaxis]
   return spectrogram
 
+
 def get_spectrogram_and_label_id(audio, label):
   spectrogram = get_spectrogram(audio)
   label_id = tf.argmax(label == LABELS)
   return spectrogram, label_id
+
 
 def preprocess_dataset(files, labels):
   files_ds = tf.data.Dataset.from_tensor_slices((files, labels))
@@ -54,11 +58,11 @@ def preprocess_dataset(files, labels):
   return output_ds
 
 
-def select_results_by_gender(df_test, x):
+def select_results_by_gender(df_test, x, model):
     df_test_x = df_test[df_test["genders"] == x]
     test_files_x, test_labels_x = UtilsIO.get_files(df_test_x)
     test_audio_x, test_labels_x = UtilsIO.get_test_set(preprocess_dataset(test_files_x, test_labels_x))
-    y_true_x, y_pred_x, test_acc_x = UtilsMetrics.get_results(test_audio_x, test_labels_x)
+    y_true_x, y_pred_x, test_acc_x = UtilsMetrics.get_results(test_audio_x, test_labels_x, model)
     return test_acc_x
 
 
@@ -74,7 +78,7 @@ if __name__ == '__main__':
     # Load dataset    
     print("________________ Load dataset ________________")
 
-    exp_path = f"results/{config['name']}"
+    exp_path = f"results/setup_spec_{config['name']}"
     os.makedirs(exp_path, exist_ok=True)
     
     df_train = pd.read_csv(config['database']['train'])
@@ -165,18 +169,23 @@ if __name__ == '__main__':
     UtilsMetrics.save_results(df_test, test_files, test_labels, y_pred, name)
     
     print("Accuracy Female: ")
-    acc_female = select_results_by_gender(df_test, "F")
+    acc_female = select_results_by_gender(df_test, "F", model)
 
     print("Accuracy Male: ")
-    acc_male = select_results_by_gender(df_test, "M")
-
-    with open(f"{exp_path}/summary_results.txt", "w") as f:
-        f.write(f"General accuracy: {general_acc:.0%}\n")
-        f.write(f"Female accuracy: {acc_female:.0%}\n")
-        f.write(f"Male accuracy: {acc_male:.0%}\n")
+    acc_male = select_results_by_gender(df_test, "M", model)
 
     # plot the distribution of pitch in the training and test dataset
     UtilsMetrics.get_histogram(exp_path, config)
+
+    w_bias, r_bias = UtilsMetrics.get_vies_metric(general_acc, acc_female, acc_male)
+
+    with open(f"{exp_path}/summary_results.txt", "w") as f:
+            f.write(f"General accuracy: {general_acc:.0%}\n")
+            f.write(f"Female accuracy: {acc_female:.0%}\n")
+            f.write(f"Male accuracy: {acc_male:.0%}\n")
+            f.write(f"Weighted Bias: {w_bias:.4f}\n")
+            f.write(f"Reliability Bias: {r_bias:.4f}\n")
+    
     
 
 

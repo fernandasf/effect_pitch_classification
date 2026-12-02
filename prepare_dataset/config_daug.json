@@ -1,5 +1,5 @@
 {
-  "input_csv": "../lists/test.csv",
+  "input_csv": "../lists/GPS_cmd_complete.csv",
   
   "effects": {
       "reverb": {

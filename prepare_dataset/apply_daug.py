@@ -54,6 +54,14 @@ def normalize_audio(audio):
     if peak == 0:          # avoid division by zero on pure silence
         return audio
     return audio / peak
+
+def call_effects(file_path, output_path, effect_name, value):
+    if effect_name == "reverb":
+        apply_echo(file_path, output_path, delay_seconds=value, attenuation=0.2)
+    elif effect_name == "white_noise":
+        apply_white_noise(file_path, output_path, target_snr_db=value)
+    else:
+        raise ValueError(f"Effect '{effect_name}' is not supported.")
         
 
 if '__main__' == __name__:
@@ -65,42 +73,23 @@ if '__main__' == __name__:
     with open(config_filepath, "r") as f:
         config = json.load(f)
 
-    
     input_csv = config['input_csv']
     effects = config['effects']
-
-    print(effects)
 
     df = pd.read_csv(input_csv)
 
     for effect_name in effects.keys():
-        if effect_name == "reverb" and effects[effect_name]['apply']:
-            values_rev = effects[effect_name]['values']
-            print("Effect: ", effect_name)
-        
+
+        print("Effect: ", effect_name)
+
+        if effects[effect_name]['apply']:
+            values = effects[effect_name]['values']
+
             mixed_filepaths = []
             for filepath in tqdm(df['filepaths']):
-                value = np.random.choice(values_rev)
+                value = np.random.choice(values)
                 output_filepath = organize_paths(filepath, value, effect_name)
-                apply_echo(filepath, output_filepath, delay_seconds=value, attenuation=0.2)
-                mixed_filepaths.append(output_filepath)
-
-            df_new = df.copy()
-            df_new["filepaths"] = mixed_filepaths
-            name = input_csv.replace(".csv", f"_{effect_name}.csv")
-            df_new.to_csv(name, index=False)
-            print("Save csv: ", name)
-            print("-"*80)
-
-        if effect_name == "white_noise" and effects[effect_name]['apply']:
-            values_wn = effects[effect_name]['values']
-            print("Effect: ", effect_name)
-        
-            mixed_filepaths = []
-            for filepath in tqdm(df['filepaths']):
-                value = np.random.choice(values_wn)
-                output_filepath = organize_paths(filepath, value, effect_name)
-                apply_white_noise(filepath, output_filepath, value)
+                call_effects(filepath, output_filepath, effect_name, value)
                 mixed_filepaths.append(output_filepath)
 
             df_new = df.copy()
@@ -112,32 +101,4 @@ if '__main__' == __name__:
 
         
     
-        # effect_name = "reverb"
-        # values_rev = [0.06, 0.09]
         
-        # # effect_name = "white_noise"
-        # # values_wn = [10, 30]
-        
-        # print("Effect: ", effect_name)
-    
-        # mixed_filepaths = []
-        # for filepath in tqdm(df['filepaths']):
-            
-        #     if effect_name == "reverb":
-        #         value = np.random.choice(values_rev)
-        #         output_filepath = organize_paths(filepath, value, effect_name)
-        #         apply_echo(filepath, output_filepath, delay_seconds=value, attenuation=0.2)
-        #     elif effect_name == "white_noise":
-        #         value = np.random.choice(values_wn)
-        #         output_filepath = organize_paths(filepath, value, effect_name)
-        #         apply_white_noise(filepath, output_filepath, value)
-    
-        #     mixed_filepaths.append(output_filepath)
-    
-        # df["mixed_filepath"] = mixed_filepaths
-        # name = input_csv.replace(".csv", f"_{effect_name}.csv")
-        # df.to_csv(name, index=False)
-        # print("Save csv: ", name)
-        # print("-"*80)
-        
-    

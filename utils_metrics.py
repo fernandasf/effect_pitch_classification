@@ -74,18 +74,21 @@ class UtilsMetrics():
             "predicted": predicted            
         }
         df = pd.DataFrame(dict_)
-        df.to_csv(name, index=False)s
+        df.to_csv(name, index=False)
+    
 
-        @staticmethod
-        def get_vies_metric(acc_ov, acc_f, acc_m, N=2):
-            w_bias_f = acc_ov - acc_f
-            w_bias_m = acc_ov - acc_m
-            w_bias = abs((1/2 * w_bias_f) + (2/2 * w_bias_m))
+    @staticmethod
+    def get_vies_metric(acc_ov, acc_f, acc_m, N=2):
+        w_bias_f = acc_ov - acc_f
+        w_bias_m = acc_ov - acc_m
+        w_bias = abs((1/2 * w_bias_f) + (2/2 * w_bias_m))
 
-            r_bias_f = np.log(acc_f/acc_ov)
-            r_bias_m = np.log(acc_m/acc_ov)
-            r_bias = abs(r_bias_f + r_bias_m)
+        r_bias_f = np.log(acc_f/acc_ov)
+        r_bias_m = np.log(acc_m/acc_ov)
+        r_bias = abs(r_bias_f + r_bias_m)
 
-            print("Weighted Bias: ", w_bias, " - Bias female: ", w_bias_f, " - Bias male: ", w_bias_m)
-            print("Reliability Bias: ", r_bias, " - Bias female: ", r_bias_f, " - Bias male: ", r_bias_m)
+        print("Weighted Bias: ", round(w_bias, 4), " - Bias female: ", round(w_bias_f, 4), " - Bias male: ", round(w_bias_m, 4))
+        print("Reliability Bias: ", round(r_bias, 4), " - Bias female: ", round(r_bias_f, 4), " - Bias male: ", round(r_bias_m, 4))
+
+        return w_bias, r_bias
     
